@@ -1,14 +1,17 @@
+
 from DATABASE.students import students
+from DATABASE.storage import save_students
+
 
 def add_student():
-
     while True:
         name = input("Enter student name: ").strip()
 
-        if name.isalpha():
+        if name and name.replace(" ", "").isalpha():
             break
-    else:
-        print("Name cannot be empty!")
+        else:
+            print("Please enter a valid name!")
+
     while True:
         try:
             grade = int(input("Enter student grade (9-12): "))
@@ -17,11 +20,12 @@ def add_student():
                 break
             else:
                 print("Grade must be between 9 and 12.")
+
         except ValueError:
             print("Please enter a valid number!")
-    subjects = input("Enter subjects separated by commas: ")
 
-    subjects = [subject.strip() for subject in subjects.split(",")]
+    subjects = input("Enter subjects separated by commas: ")
+    subjects = [subject.strip() for subject in subjects.split(",") if subject.strip()]
 
     student_id = "student" + str(len(students) + 1)
 
@@ -31,13 +35,14 @@ def add_student():
         "subjects": subjects
     }
 
-    print("Student added successfully!")
-add_student()
-print(students)
+    save_students()
+    print(f"Student {name} added successfully!")
+    print("Student ID:", student_id)
 
 
 def search_student():
-    student_id=input("Enter student ID:")
+    student_id = input("Enter student ID: ").strip()
+
     if student_id in students:
         print("Student found!")
         print(students[student_id])
@@ -46,26 +51,39 @@ def search_student():
 
 
 def update_student():
-    student_id1=input("Enter your student ID")
-    if student_id1 in students:
-        print("Student found")
-        new_grade=int(input("Enter your new grade: "))
-        students[student_id1]['grade']=new_grade
-        print("Success!")
+    student_id = input("Enter your student ID: ").strip()
+
+    if student_id in students:
+        print("Student found!")
+
+        while True:
+            try:
+                new_grade = int(input("Enter your new grade (9-12): "))
+
+                if 9 <= new_grade <= 12:
+                    break
+                else:
+                    print("Grade must be between 9 and 12.")
+
+            except ValueError:
+                print("Please enter a valid number!")
+
+        students[student_id]["grade"] = new_grade
+
+        save_students()
+        print("Student updated successfully!")
+
     else:
         print("Student not found. Please try again!")
-update_student()
 
 
 def display_students():
+    if not students:
+        print("No students registered yet.")
+        return
 
-    print("\n--- ALL STUDENTS ---")
-
-    for student_id, student_info in students.items():
-
-        print("ID:", student_id)
-        print("Name:", student_info["name"])
-        print("Grade:", student_info["grade"])
-        print("Subjects:", student_info["subjects"])
-        print("--------------------")
-display_students()
+    for student_id, details in students.items():
+        print(f"\nID: {student_id}")
+        print("Name:", details["name"])
+        print("Grade:", details["grade"])
+        print("Subjects:", ", ".join(details["subjects"]))

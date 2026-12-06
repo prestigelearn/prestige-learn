@@ -2,9 +2,11 @@ from DATABASE.student_functions import (
     add_student,
     search_student,
     update_student,
-    display_students
+    display_students,
+
 )
 
+from DATABASE.storage import load_students
 def main_menu():
 
     while True:
@@ -37,4 +39,6 @@ def main_menu():
             print("Invalid choice!")
 
 
-main_menu()
+if __name__ == "__main__":
+    load_students()
+    main_menu()
