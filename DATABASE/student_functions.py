@@ -1,6 +1,7 @@
 
 from DATABASE.students import students
 from DATABASE.storage import save_students
+from DATABASE.student import Student
 
 
 def add_student():
@@ -25,27 +26,44 @@ def add_student():
             print("Please enter a valid number!")
 
     subjects = input("Enter subjects separated by commas: ")
-    subjects = [subject.strip() for subject in subjects.split(",") if subject.strip()]
+    subjects = [
+        subject.strip()
+        for subject in subjects.split(",")
+        if subject.strip()
+    ]
 
     student_id = "student" + str(len(students) + 1)
 
+    student = Student(student_id, name, grade, subjects)
+
     students[student_id] = {
-        "name": name,
-        "grade": grade,
-        "subjects": subjects
+        "name": student.name,
+        "grade": student.grade,
+        "subjects": student.subjects
     }
 
     save_students()
-    print(f"Student {name} added successfully!")
-    print("Student ID:", student_id)
+
+    print(f"Student {student.name} added successfully!")
+    print("Student ID:", student.student_id)
 
 
 def search_student():
     student_id = input("Enter student ID: ").strip()
 
     if student_id in students:
+        details = students[student_id]
+
+        student = Student(
+            student_id,
+            details["name"],
+            details["grade"],
+            details["subjects"]
+        )
+
         print("Student found!")
-        print(students[student_id])
+        student.display_info()
+
     else:
         print("Student not found!")
 
@@ -54,6 +72,15 @@ def update_student():
     student_id = input("Enter your student ID: ").strip()
 
     if student_id in students:
+        details = students[student_id]
+
+        student = Student(
+            student_id,
+            details["name"],
+            details["grade"],
+            details["subjects"]
+        )
+
         print("Student found!")
 
         while True:
@@ -68,10 +95,13 @@ def update_student():
             except ValueError:
                 print("Please enter a valid number!")
 
-        students[student_id]["grade"] = new_grade
+        student.update_grade(new_grade)
+
+        students[student_id]["grade"] = student.grade
 
         save_students()
         print("Student updated successfully!")
+
 
     else:
         print("Student not found. Please try again!")
@@ -83,7 +113,13 @@ def display_students():
         return
 
     for student_id, details in students.items():
-        print(f"\nID: {student_id}")
-        print("Name:", details["name"])
-        print("Grade:", details["grade"])
-        print("Subjects:", ", ".join(details["subjects"]))
+
+        student = Student(
+            student_id,
+            details["name"],
+            details["grade"],
+            details["subjects"]
+        )
+
+        print()
+        student.display_info()
