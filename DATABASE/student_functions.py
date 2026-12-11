@@ -2,6 +2,7 @@
 from DATABASE.students import students
 from DATABASE.storage import save_students
 from DATABASE.student import Student
+from DATABASE.logger import logging
 
 
 def add_student():
@@ -44,6 +45,8 @@ def add_student():
 
     save_students()
 
+    logging.info("A new student was added successfully.")
+
     print(f"Student {student.name} added successfully!")
     print("Student ID:", student.student_id)
 
@@ -61,10 +64,13 @@ def search_student():
             details["subjects"]
         )
 
+        logging.info("A student record was searched successfully.")
+
         print("Student found!")
         student.display_info()
 
     else:
+        logging.warning("A search was attempted for a student record that was not found.")
         print("Student not found!")
 
 
@@ -100,17 +106,23 @@ def update_student():
         students[student_id]["grade"] = student.grade
 
         save_students()
+
+        logging.info("A student record was updated successfully.")
+
         print("Student updated successfully!")
 
-
     else:
+        logging.warning("An update was attempted for a student record that was not found.")
         print("Student not found. Please try again!")
 
 
 def display_students():
     if not students:
+        logging.warning("Attempted to display students, but no records exist.")
         print("No students registered yet.")
         return
+
+    logging.info("Student records were displayed.")
 
     for student_id, details in students.items():
 
